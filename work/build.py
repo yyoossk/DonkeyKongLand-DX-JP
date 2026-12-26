@@ -70,6 +70,7 @@ for l in range(0x30):
         if P[p][0]>P[p][1] or P[p][0]>200: ix[0]=min((1,2,3),key=lambda j:abs(P[0][j]-P[p][0]))
         rom[0x21*0x4000+0x2800+l*6+p]=sum(x<<(2*i) for i,x in enumerate(ix))
 if 'nofix' not in sys.argv: asm('pause'); asm('liquid')
+assert rom[0x2dd:0x2e0]==bytes([0xcd,0x97,0x45]); asm('order')
 if 'nojp' not in sys.argv: exec(open('jptext.py').read()); exec(open('songs.py').read())
 def fin():
     rom[0x14d]=(-sum(rom[0x134:0x14d])-25)&255
