@@ -11,18 +11,18 @@ typedef struct{uint8_t*st;int par;uint8_t n;uint8_t q[24];uint32_t k;int t;float
 static Node N[MAXN];static int nn;static int*hash;
 #define HS (1<<20)
 static uint32_t rs=1;static uint32_t rnd(){rs^=rs<<13;rs^=rs>>17;rs^=rs<<5;return rs;}
-static int FW,FH,GX,GY;static int*F;
 // ボス面：ボスの行動表をどこまで進めたか（たおすほど先へ進む）を近さの代わりに使う
 static int BOSS,prog,bptr,bx;static void boss(void){for(int i=0;i<8;i++){int o=0xc100+i*32,t=M(o+0x1e);if(M(o)!=0xff&&(t==0x41||t==0x42||t==0x43||t==0x44||t==0x59)){int p=M(0xc2a0+i*8)<<8|M(0xc2a1+i*8);bptr=p;bx=M2(o+9)>>5;if(p>prog&&p<0x7c00)prog=p;return;}}}
-static float dist(void){if(BOSS)return (0x7c00-prog)*30.f;int x=px(),y=py();float fx=x/16.f,fy=y/32.f;int a=x>>4,b=(y-6)>>5;if(a<0)a=0;if(b<0)b=0;if(a>=FW)a=FW-1;if(b>=FH)b=FH-1;float d=F[b*FW+a];int c=b+1<FH&&F[(b+1)*FW+a]<d,e=b>0&&F[(b-1)*FW+a]<d;float r=((y-6)&31)/32.f;if(c)d-=r*28;else if(e)d-=(1-r)*28;if(a+1<FW&&F[b*FW+a+1]<F[b*FW+a])d-=x&15;else if(a>0&&F[b*FW+a-1]<F[b*FW+a])d-=15-(x&15);if(d<400){float dd=hypotf(x-GX,y-GY);}return d;}
+static float dist0(void);static float dist(void){int s=M(0xdf13)&0x7f;return dist0()+(!BOSS&&(px()<4||s==0x14)?9000:0)+(!BOSS&&(s==5||s==6||s==0x15||s==0x18||(s>=0x1b&&s<=0x1e))?90:0);} // 空中にいる間は少し遠く数える
+static float dist0(void){if(BOSS)return (0x7c00-prog)*30.f;int x=px(),y=py();float fx=x/16.f,fy=y/32.f;int a=x>>4,b=(y-6)>>5;if(a<0)a=0;if(b<0)b=0;if(a>=FW)a=FW-1;if(b>=FH)b=FH-1;float d=F[b*FW+a];int c=b+1<FH&&F[(b+1)*FW+a]<d,e=b>0&&F[(b-1)*FW+a]<d;float r=((y-6)&31)/32.f;if(c)d-=r*28;else if(e)d-=(1-r)*28;if(a+1<FW&&F[b*FW+a+1]<F[b*FW+a])d-=x&15;else if(a>0&&F[b*FW+a-1]<F[b*FW+a])d-=15-(x&15);if(d<400){float dd=hypotf(x-GX,y-GY);}return d;}
 static int nowt;static uint32_t key(){int x=px()>>4,y=(py()+64)>>4,s=M(0xdf13)&0x7f;int c=(s==0||s==4||s==0x12)?0:(M(0xdf12)&0xc)?1:(s==0x17||s==0x18)?3:(s>=0x19&&s<=0x22)?4:2;return x*4099u+y*3u*65537u+c*7919u*13u+(HR(0xffad)&1)+M(0xdf00)*15485863u+((BOSS||getenv("TB"))?prog*2654435u+bptr*77351u+bx*9176263u+(nowt>>6)*50331653u:0);}
 static int look(uint32_t k,int*slot){uint32_t h=(k*2654435761u)>>12;while(hash[h]>=0){if(N[hash[h]].k==k)return hash[h];h=(h+1)&(HS-1);}*slot=h;return -1;}
-int main(int c,char**v){int lv=LV=strtol(v[2],0,16);core(v[1]);BOSS=lv>=0x27;FILE*f=0;if(BOSS){FW=16;FH=8;GX=GY=100;F=calloc(FW*FH,4);for(int i=0;i<128;i++)F[i]=abs(i%16-5)*0;}else{f=fopen(v[3],"r");if(fscanf(f,"%d %d %d %d",&FW,&FH,&GX,&GY)!=4)return 1;F=malloc(FW*FH*4);for(int i=0;i<FW*FH;i++)if(fscanf(f,"%d",F+i)!=1)return 1;fclose(f);}
+int main(int c,char**v){int lv=LV=strtol(v[2],0,16);core(v[1]);BOSS=lv>=0x27;FILE*f=0;if(BOSS){FW=16;FH=8;GX=GY=100;F=calloc(FW*FH,4);for(int i=0;i<128;i++)F[i]=abs(i%16-5)*0;}else if(!field(v[3]))return 1;
   rs=atoi(v[5])*7919+1;int maxs=atoi(v[6]);
   if(!enter(lv)){printf("%s 面に入れない a6=%02x\n",v[4],HR(0xffa6));if(getenv("DEMO"))ppm(getenv("DEMO"));return 3;}
   if(getenv("DEMO"))ppm(getenv("DEMO"));
-  static uint8_t pre[200000];int npre=0;if(getenv("PRE")){FILE*q=fopen(getenv("PRE"),"rb");if(q){npre=fread(pre,1,200000,q);fclose(q);}if(getenv("CUT"))npre-=atoi(getenv("CUT"));if(npre<0)npre=0;for(int i=0;i<npre;i++){keys(pre[i]);fr(4);}} // 途中までの操作の続きから探す
-  hash=malloc(sizeof(int)*HS);memset(hash,255,sizeof(int)*HS);size_t ss=p_ss();int lives=HR(0xffaa);
+  static uint8_t pre[200000];int npre=0;if(getenv("PRE")){FILE*q=fopen(getenv("PRE"),"rb");if(q){npre=fread(pre,1,200000,q);fclose(q);}if(getenv("CUT"))npre-=atoi(getenv("CUT"));if(npre<0)npre=0;for(int i=0;i<npre;i++)step(pre[i]);} // 途中までの操作の続きから探す
+  hash=malloc(sizeof(int)*HS);memset(hash,255,sizeof(int)*HS);size_t ss=p_ss();int lives=HR(0xffaa);if(done(lv)){printf("%s ゴール 前の操作だけで\n",v[4]);FILE*q=fopen(v[4],"wb");fwrite(pre,1,npre,q);fclose(q);return 0;}if(HR(0xffa6)!=lv||(M(0xdf13)&0x7f)==0x14){printf("%s ミス\n",v[4]);return 4;}
   N[0].st=malloc(ss);p_ser(N[0].st,ss);if(BOSS)boss();N[0].w=prog;N[0].par=-1;N[0].d=dist();N[0].x=px();N[0].y=py();N[0].k=key();{int s;look(N[0].k,&s);hash[s]=0;}nn=1;
   int nov=getenv("NOV")?atoi(getenv("NOV")):0;time_t t0=time(0);long tf=0;int best=0,goal=-1,gp=0,gn=0,lastp=0;uint8_t gq[24];
   while(goal<0&&time(0)-t0<maxs){int p=-1;float bs=1e18;int T=(rnd()%4==0)?3:(rnd()%3==0?200:24);
@@ -37,7 +37,8 @@ int main(int c,char**v){int lv=LV=strtol(v[2],0,16);core(v[1]);BOSS=lv>=0x27;FIL
     float du=b>0?F[(b-1)*FW+a]:1e9,dd=b+1<FH?F[(b+1)*FW+a]:1e9;int toward=dr<=dl?KR:KL,away=toward^3,ud=du<dd?KU:KD;float hv=fminf(dl,dr)-fminf(du,dd);int vert=hv>0;if(BOSS){vert=0;toward=rnd()%2?KR:KL;away=toward^3;}
     int cur=p,n=0,seg=2+rnd()%5,t=N[p].t;uint8_t q[24];
     for(int g=0;g<seg&&goal<0;g++){int r=rnd()%100,h=r<62?toward:r<78?away:r<88?0:(r<94?KU:KD);if(rnd()%14==0&&(h&3))h|=rnd()%2?KU:KD;if(vert&&rnd()%3==0)h=ud|(rnd()%2?toward:0);
-      int bb=rnd()%10,bt=bb<3?0:bb<7?KA:bb<8?KB:bb<9?(KA|KB):0,tap=(rnd()%5==0),run=(rnd()%3==0)?KB:0,dur=1+rnd()%(rnd()%3?7:16);if(rnd()%12==0){h=bt=run=tap=0;dur=4+rnd()%12;}if(rnd()%40==0){bt=KST<<1;run=0;h=0;dur=1;}
+      int bb=rnd()%10,bt=bb<3?0:bb<7?KA:bb<8?KB:bb<9?(KA|KB):0,tap=(rnd()%5==0),run=(rnd()%3==0)?KB:0,dur=1+rnd()%(rnd()%3?7:16);if(rnd()%12==0){h=bt=run=tap=0;dur=4+rnd()%12;}if(!BOSS&&rnd()%6==0){bt=KA;tap=1;run=0;h=(vert&&rnd()%4)?ud|(rnd()%3?0:toward):toward|(rnd()%2?ud:0);dur=8+rnd()%12;} // 泳ぐ・飛ぶときの連打
+      if(rnd()%40==0){bt=KST<<1;run=0;h=0;dur=1;}
       for(int i=0;i<dur;i++){int k=h|bt|run;if(tap&&(i&1))k&=~KA;if(!tap&&i==dur-1)k&=~KA;q[n++]=k;keys(k);fr(4);tf+=4;t+=4;
         if(done(lv)){goal=1;gp=cur;memcpy(gq,q,n);gn=n;break;}
         int s=M(0xdf13)&0x7f;if(HR(0xffaa)<lives||HR(0xffa6)!=lv||s==0x14||M(0xdf67)){ // ゴールの後は操作できないので、少し待って確かめる

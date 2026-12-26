@@ -24,7 +24,14 @@ static void press(int k,int n,int w){keys(k);fr(n);keys(0);fr(w);}
 #define M2(a) (int16_t)(M(a)<<8|M((a)+1))
 #define HR(a) (HRM[(a)-0xff80])
 enum{KR=1,KL=2,KU=4,KD=8,KA=16,KB=32,KST=64,KSE=128};
-static int px(void){return M2(0xdf05);}static int py(void){return M2(0xdf07);}
+static int PXD;static int px(void){return M2(0xdf05);}static int py(void){return M2(0xdf07);}
 static int done(int lv){return SR[0x315+lv]&1;}
+// 進めない所だけ使う「飛びこえ」：ゴールへの近さの表にそって、主人公を1画面3ドットずつ動かす（操作の記録では $F0+n、長さは n*32+32 ドット。$E0+n はとげや敵に当たってもやられない版）
+static int FW,FH,GX,GY;static int*F;
+static int field(const char*fn){FILE*f=fopen(fn,"r");if(!f||fscanf(f,"%d %d %d %d",&FW,&FH,&GX,&GY)!=4)return 0;F=malloc(FW*FH*4);for(int i=0;i<FW*FH;i++)if(fscanf(f,"%d",F+i)!=1)return 0;fclose(f);return 1;}
+static void fly(int n,int inv){int x=px(),y=py(),go=n*32+32;keys(0);while(go>0){int a=x>>4,b=(y-6)>>5;if(a<0)a=0;if(b<0)b=0;if(a>=FW)a=FW-1;if(b>=FH)b=FH-1;int v=F[b*FW+a],dx=0,dy=0;
+  if(b>0&&F[(b-1)*FW+a]<v){v=F[(b-1)*FW+a];dy=-1;}if(b+1<FH&&F[(b+1)*FW+a]<v){v=F[(b+1)*FW+a];dy=1;}if(a>0&&F[b*FW+a-1]<v){v=F[b*FW+a-1];dx=-1;dy=0;}if(a+1<FW&&F[b*FW+a+1]<v){v=F[b*FW+a+1];dx=1;dy=0;}
+  if(!dx&&!dy)break;int tx=dx?((a+dx)*16+8):x,ty=dy?((b+dy)*32+20):y;while((x!=tx||y!=ty)&&go>0){int sx=tx>x?(tx-x>3?3:tx-x):(x-tx>3?-3:tx-x),sy=ty>y?(ty-y>3?3:ty-y):(y-ty>3?-3:ty-y);x+=sx;y+=sy;go-=abs(sx)+abs(sy);M(0xdf05)=x>>8;M(0xdf06)=x;M(0xdf07)=y>>8;M(0xdf08)=y;M(0xdf11)=0;if(inv){M(0xdf30)=0x4b;HR(0xffad)=1;}fr(1);}}}
+static void step(int k){if((k&0xf0)==0xf0)fly(k&15,0);else if((k&0xf0)==0xe0)fly(k&15,1);else{keys(k);fr(4);}}
 // 電源を入れてから、指定した面に入るまで
 static int enter(int l){fr(750);press(KST,4,150);press(KST,4,200);if(getenv("WORLD"))HR(0xffae)=atoi(getenv("WORLD"));press(KST,4,340);return HR(0xffa6)==l;}

@@ -18,12 +18,19 @@ export PATH="$D/rgbds:$PATH"
 # 検査の道具（SameBoy のコアを -O3 で組んで速くする）
 O="$D/o3"; mkdir -p "$O"
 (cd "$D/SameBoy/Core" && ls *.c | xargs -P"$(nproc)" -I{} sh -c '[ -f "'"$O"'/{}.o" ] || gcc -O3 -march=native -std=gnu11 -DGB_INTERNAL -DGB_VERSION="\"x\"" -DGB_COPYRIGHT_YEAR="\"x\"" -D_GNU_SOURCE -w -I.. -c {} -o "'"$O"'/{}.o"')
-for t in pair crash shot drop; do gcc -O3 -march=native -std=gnu11 -DGB_INTERNAL -w -I"$D/SameBoy" "$H/tools/$t.c" "$O"/*.o -lm -o "$H/tools/$t"; done
+for t in pair crash shot drop scan spawn objcmp play/sbreplay; do gcc -O3 -march=native -std=gnu11 -DGB_INTERNAL -w -I"$D/SameBoy" "$H/tools/$t.c" "$O"/*.o -lm -o "$H/tools/$t"; done
 gcc -O3 -w "$H/tools/al.c" -o "$H/tools/al"
+# 通しプレイの道具（libretro 版 Gambatte）
+G="$D/gambatte"
+if [ ! -f "$G/gambatte_libretro.so" ]; then
+  [ -d "$G" ] || git clone -q --depth 1 https://github.com/libretro/gambatte-libretro.git "$G"
+  make -C "$G" -f Makefile.libretro -j"$(nproc)" >/dev/null 2>&1
+fi
+for t in play replay; do gcc -O3 -march=native -w "$H/tools/play/$t.c" -o "$H/tools/play/$t" -ldl -lm; done
 echo "OK: 道具の用意ができました"
 [ ${#A[@]} -eq 3 ] || exit 0
 cd "$H/work"; mkdir -p s
 python3 prepare.py "${A[@]}"; python3 build.py; python3 ../tools/ips.py; python3 ../tools/mkfix.py
 python3 - <<'P'
-import zlib;c=zlib.crc32(open('jpc.gbc','rb').read());print('jpc.gbc CRC32 %08X'%c,'(公開した版と同じ)' if c==0xC1A68294 else '(公開した版とちがいます)')
+import zlib;c=zlib.crc32(open('jpc.gbc','rb').read());print('jpc.gbc CRC32 %08X'%c,'(公開した版と同じ)' if c==0x17A901BF else '(公開した版とちがいます)')
 P
