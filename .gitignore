@@ -18,3 +18,10 @@ tools/pair
 tools/crash
 tools/shot
 tools/drop
+tools/scan
+tools/spawn
+tools/objcmp
+tools/play/play
+tools/play/playb
+tools/play/replay
+tools/play/sbreplay

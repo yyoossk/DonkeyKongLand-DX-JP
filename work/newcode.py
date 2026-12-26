@@ -10,3 +10,8 @@ for (b,pc),(n,t,r) in sorted(_g['seen'].items()):
         rom[o+1]=q&255;rom[o+2]=q>>8;log.append('new %02x:%04x %s -> %04x'%(b,pc,t,q))
 # バンク24＝もとのバンク6（相棒がふつうのとき用）のうつし → 日本版のものにする
 assert all(dx[0x24*0x4000+i]==us[6*0x4000+i] for i in range(1,0x4000)); rom[0x24*0x4000+1:0x25*0x4000]=jp[6*0x4000+1:7*0x4000]
+# 追跡から漏れていた所：面2cを倒したあとのエンディングの準備（ここが海外版の番地のままだと固まる）
+_o=0x32*0x4000+0x32b9;assert rom[_o:_o+3]==bytes([0xc3,0x07,0x1d]);rom[_o+1]=0x18
+# 念のため：追加バンクに、海外版の番地のままの呼び出しが残っていないか
+for _i in range(0x80000,len(rom)-3):
+    if rom[_i] in(0xc3,0xcd) and rom[_i+1:_i+3] in(b'\x07\x1d',b'\x0e\x1d') and _i>>14 not in(0x24,) : assert 0,hex(_i)

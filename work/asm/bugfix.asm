@@ -329,6 +329,10 @@ InitTail:
   xor a
   ld [$df68],a
   ret
+CarryJump:
+  ld a,5
+  ld [$2000],a
+  jp CarryType
   ds $25a9-@,0
 SECTION "init5",ROMX[$7960],BANK[5]
 LevelInit:                   ; もとの $2557-$25a8 と同じ＋覚えている物を消す
@@ -453,3 +457,108 @@ BossIcon:
   ld [bc],a
   pop hl
   ret
+; ---- 7. ロープから隣のロープへ手をのばしている間にクリンガーに触れると、倒せてしまう
+; 手をのばす動作($0e)だけ「ロープにつかまっている」印が消え、落ちて踏みつけるときと同じ扱いになっていた
+SECTION "klinger",ROMX[$5247],BANK[5]
+  call RopeSwitch            ; Z=0 なら踏みつけの印を付けない
+SECTION "klinger2",ROMX[$7a60],BANK[5]
+RopeSwitch:
+  ld a,c
+  cp $0e
+  jr z,.no
+  ld a,[hl]                  ; もとの処理
+  and $0c
+  ret
+.no:
+  or a
+  ret
+; ---- 8. タルの足場の上に木箱やタルを置くと、すり抜けて下に落ちる
+; 下から通りぬけられる床を上の段で見つけると、足元の段を調べずに「床なし」にしていた。
+; 持てる物だけ、主人公の処理と同じように続けて下の段も調べる（敵の動きは変えない）
+SECTION "objfloor",ROM0[$2abb]
+ObjFloor:
+  ld bc,$df7c
+  pop hl
+  ld a,$e0
+.loop:
+  push af
+  call $2bc5                 ; この段の床の高さ
+  jr nc,.next
+  ld [$deca],a
+  pop af
+  push af
+  push hl
+  ld hl,$deca
+  add [hl]
+  ld l,$c2
+  sub [hl]
+  pop hl
+  ld [$deca],a
+  bit 2,e
+  jr z,.hit
+  bit 7,a
+  jr z,.hit
+  cp $fc
+  jr nc,.hit
+  call CarryJump             ; 持てない物なら、ここから「床なし」で終わる
+.next:
+  inc bc
+  pop af
+  add $20
+  cp $40
+  jr nz,.loop
+  ld a,$20
+  ld [$deca],a
+.no:
+  and a
+  ret
+.hit:
+  pop bc
+  ld b,a
+  ld a,d
+  and $e0
+  ld [$dec0],a
+  ld a,[$debd]
+  ld d,a
+  ld a,b
+  dec a
+  sub d
+  bit 7,a
+  jr z,.no
+  ld a,b
+  dec a
+  scf
+  ret
+  ds $2b0f-@,0
+SECTION "carry",ROMX[$7a70],BANK[5]
+CarryType:
+  push hl
+  ld a,[$c5f4]               ; いま動かしている物の番号 → 種類
+  sub $a0
+  add a
+  add a
+  add $1e
+  ld l,a
+  ld h,$c1
+  ld a,[hl]
+  ld hl,.list
+  push bc
+  ld b,9
+.l:
+  cp [hl]
+  jr z,.yes
+  inc hl
+  dec b
+  jr nz,.l
+  pop bc
+  pop hl
+  pop bc                     ; 呼び出し元を1つ飛ばす（bc はこのあと使わない）
+  pop af
+  and a
+  ret
+.yes:
+  pop bc
+  pop hl
+  ret
+.list:
+  db $4e,$22,$25,$37,$26,$24,$0c,$29,$38
