@@ -32,5 +32,5 @@ echo "OK: 道具の用意ができました"
 cd "$H/work"; mkdir -p s
 python3 prepare.py "${A[@]}"; python3 build.py; python3 ../tools/ips.py; python3 ../tools/mkfix.py
 python3 - <<'P'
-import zlib;c=zlib.crc32(open('jpc.gbc','rb').read());print('jpc.gbc CRC32 %08X'%c,'(公開した版と同じ)' if c==0x6049AEE9 else '(公開した版とちがいます)')
+import zlib;c=zlib.crc32(open('jpc.gbc','rb').read());print('jpc.gbc CRC32 %08X'%c,'(公開した版と同じ)' if c==0x570EFD67 else '(公開した版とちがいます)')
 P
