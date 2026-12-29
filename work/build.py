@@ -74,6 +74,7 @@ assert rom[0x2dd:0x2e0]==bytes([0xcd,0x97,0x45]); asm('order')
 assert rom[0x4b3:0x4b9]==bytes.fromhex('2113df3eab77') and rom[0xe8001:0xe8004]==bytes.fromhex('cd0048') and all(v==255 for v in rom[0xe8a00:0xe8c00])
 assert rom[0xa0014:0xa0017]==bytes.fromhex('facfdc'); assert rom[0xa0037:0xa003a]==bytes.fromhex('fa0bdf') and rom[0xa0113:0xa0116]==bytes.fromhex('facfc1') and all(v==255 for v in rom[0xa0a00:0xa0b00])
 asm('swap'); rom[0xe8b00:0xe8c00]=rom[0xa3400:0xa3500]
+assert all(rom[0xa0000+(a&0x3fff):0xa0003+(a&0x3fff)]==bytes([0xfa,0x0f+n*32,0xc1]) for n,a in((0,0x405f),(1,0x407d),(2,0x409b),(3,0x40b9),(4,0x40d7),(5,0x40f5),(7,0x4131))) and all(v==255 for v in rom[0xa0320:0xa03b0]); asm('angry')
 if 'nojp' not in sys.argv: exec(open('jptext.py').read()); exec(open('songs.py').read())
 def fin():
     rom[0x14d]=(-sum(rom[0x134:0x14d])-25)&255

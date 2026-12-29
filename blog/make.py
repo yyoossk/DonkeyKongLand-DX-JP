@@ -3,7 +3,7 @@
 import base64,io,os,zipfile,zlib
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-VER='1.0.1';NAME='ドンキーコングランド フルカラー';OUT=os.environ.get('OUT','out');os.makedirs(OUT,exist_ok=True)
+VER='1.0.2';NAME='ドンキーコングランド フルカラー';OUT=os.environ.get('OUT','out');os.makedirs(OUT,exist_ok=True)
 rom=open('../work/jpc.gbc','rb').read();CRC='%08X'%zlib.crc32(rom);assert zlib.crc32(open('../work/jp.gb','rb').read())==0x9AECA05C
 S=lambda n:Image.open('shots/%s.png'%n).convert('RGB').crop((0,0,160,144))
 # ---- 見出し画像
@@ -73,7 +73,7 @@ H.append('''<div style="border:2px solid #d00;border-radius:6px;padding:10px 14p
 </div>''')
 G=lambda n:Image.open('shots/%s.png'%n).convert('RGB')
 H+=[h2('このパッチの特徴'),h3('1. 全46ステージがフルカラーに'),
-p('白黒だった画面が、ステージごとにちがう色になります。<br />同じ海賊船でも昼・夕方・雨の日のように、ステージが変わると色合いも変わります。'),
+p('白黒だった画面が、ステージごとにちがう色になります。<br />同じ海賊船でも昼・夕方・雨の日のように、ステージが変わると色合いも変わります。<br />敵のグランチャは、ふむと怒って赤くなり、<b>怒りがおさまるまで赤いまま</b>です。'),
 fig(pair('cmp_dmg','cmp_col'),'元の画面（左）。フルカラー（右）'),
 h4('かいぞくせん　バッドクルール'),fig(G('w1'),'海賊船の甲板・マスト・船の底。右下はボス・ゾッキー'),
 h4('マグマのどうくつ　クロコドーム'),fig(G('w2'),'マグマ・こうざん・熱気球・川べり・船。右下はボス・クリーバー'),
@@ -119,7 +119,7 @@ box('ゲームボーイカラー専用です',ul('拡張子は <b>.gbc</b> に�
 p('Android 用のエミュレーターは、以下のものがおすすめです。<br />'+link(MG)),
 box('セーブデータについて',ul('はじめから遊んでください','元の『ドンキーコングランド』のセーブデータがあるときは、念のためコピーして残しておいてください')),
 h2('パッチ後のROMの確認用の値'),table(('パッチ','パッチ後のROMのCRC32'),(IPS,code(CRC))),
-h2('更新履歴'),ul('<b>v1.0.1</b>（2026年12月29日）<br />・ついてくるコングがうしろにいるときの SELECT ボタンの交代を、煙を出さずに前と後ろが入れかわるように変更<br />・「こおりのみずうみ」の水中で、2人そろっていると突然リセットされたり止まったりすることがある不具合を修正','<b>v1.0.0</b>（2026年12月27日）：公開'),
+h2('更新履歴'),ul('<b>v1.0.2</b>（2026年12月29日）<br />・怒ったグランチャが、怒りがおさまるまで赤いままになるように変更（これまでは、怒ったポーズのあとすぐに青にもどっていました）','<b>v1.0.1</b>（2026年12月29日）<br />・ついてくるコングがうしろにいるときの SELECT ボタンの交代を、煙を出さずに前と後ろが入れかわるように変更<br />・「こおりのみずうみ」の水中で、2人そろっていると突然リセットされたり止まったりすることがある不具合を修正','<b>v1.0.0</b>（2026年12月27日）：公開'),
 h2('クレジット・注意事項'),ul('<b>Donkey Kong Land 2: GameBoy Color Edition V1.2</b>：Specialagentape さん（色と追加機能のもとになったパッチ。'+link('https://www.romhacking.net/hacks/6866/','Romhacking.net')+'）','<b>美咲ゴシック</b>：門真なむ さん（メニューと曲名の文字）','このパッチは、ROMのデータを含んでいません。<br />遊ぶには、自分で持っているソフトから吸い出したROMが必要です。','ドンキーコングは、任天堂の登録商標です。<br />このパッチは個人が作った非公式のもので、任天堂・レア社とは関係ありません。'),'</div>']
 html='\n'.join(H)
 for w in('日本語','日本版','海外版','欧州版','移植'): assert w not in html.replace(html[:0],''),w

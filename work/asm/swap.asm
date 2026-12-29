@@ -174,8 +174,7 @@ ColF:
   xor a
   ld [WaitF],a
 .new:
-  ld a,[$c1cf]
-  ret
+  jp $438c                     ; angry.asm の Angry6：$c1cf を読む（グランチャが怒っている間は赤）
 ColK:
   ld a,[WaitP]
   and a

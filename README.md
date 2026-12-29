@@ -9,7 +9,7 @@
 ./setup.sh 海外版2.gb 日本版.gb "DKL2 V1.2.ips"
 ```
 RGBDS 0.9.4 と SameBoy を取ってきて組み、検査の道具を作り、ROM を組み立てて CRC まで確かめます。
-できるもの（`work/`）：`jpc.gbc`（完成 ROM、CRC32 `570EFD67`）、`DonkeyKongLand_FullColor.ips`
+できるもの（`work/`）：`jpc.gbc`（完成 ROM、CRC32 `B0B207A1`）、`DonkeyKongLand_FullColor.ips`
 
 必要なファイルの CRC32：海外版2 `2827E5D4`、日本版 `9AECA05C`
 
